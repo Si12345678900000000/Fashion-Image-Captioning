@@ -1,0 +1,168 @@
+
+cd "C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning"
+
+
+pip install -r requirements.txt
+
+
+
+- For Jupyter Notebook, also install:
+pip install jupyter notebook
+pip install ipykernel
+
+
+RUN THE WEB APPLICATION (Gradio GUI)
+
+python app.py
+
+- Then open your browser at:  http://127.0.0.1:7864
+
+- To stop the app: press Ctrl + C in the terminal
+- Alternative launcher:  python run_app.py   (uses port 7862)
+
+
+5) RUN THE PROJECT IN JUPYTER NOTEBOOK  
+
+
+A) Start Jupyter Notebook:
+
+   Option 1 - Classic Notebook:
+   cd "C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning"
+   python -m notebook
+
+   Option 2 - Jupyter Lab (modern interface):
+   cd "C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning"
+   python -m jupyter lab
+
+   -> Your browser opens at:  http://localhost:8888
+
+B) Open the project notebook:
+
+   In the file browser, navigate to the project folder and
+   double-click the notebook file:
+       run_in_jupyter.ipynb
+
+C) Run the cells in order (press Shift+Enter on each cell):
+
+   Step 1 - Install dependencies (first time only):
+       %pip install -q torch torchvision transformers gradio pillow numpy h5py kagglehub nltk
+
+   Step 2 - Set working directory to the project folder.
+
+   Step 3 - Load the BLIP model from model_cache/ (takes ~30-60s).
+
+   Step 4 - Import the project modules (fashion_captioning package).
+
+   Step 5 - Generate a caption for an image:
+       - Choose a sample image (e.g. samples\brown_bag_with_arrow.jpg)
+       - BLIP generates the description, displayed inline in the notebook
+
+   Step 6 - Extract fashion attributes & category:
+       - Detected items / colors / patterns / materials
+       - Category classification (jeans / clothes / accessories)
+       - OSCAR-style injected caption
+
+   Step 7 - Process multiple images in a loop (all samples).
+
+   Step 8 - Launch the Gradio GUI from inside the notebook:
+       import app
+       ui = app.build_ui()
+       ui.launch(share=False, server_name="127.0.0.1", server_port=7864, show_error=True)
+       -> Open:  http://127.0.0.1:7864
+       -> NOTE: the notebook stays busy while the app runs.
+          Stop it with the stop button (or restart the kernel).
+
+   Step 9 - CLI commands reference (run in a terminal).
+
+   Step 10 - Troubleshooting.
+
+D) Shortcut - run individual cells manually instead of the notebook:
+
+   Cell 1 (setup):
+   import os, sys
+   os.chdir(r"C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning")
+   sys.path.insert(0, r"C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning")
+
+   Cell 2 (load model):
+   from transformers import BlipProcessor, BlipForConditionalGeneration
+   processor = BlipProcessor.from_pretrained("model_cache")
+   model = BlipForConditionalGeneration.from_pretrained("model_cache")
+
+   Cell 3 (import project modules):
+   from fashion_captioning.inference import generate_caption
+   from fashion_captioning.object_tags import (
+       extract_object_tags, extract_attributes,
+       get_category, inject_object_tags)
+
+   Cell 4 (caption one image):
+   from PIL import Image
+   img = Image.open("samples/brown_bag_with_arrow.jpg").convert("RGB")
+   caption = generate_caption(model, processor, img, max_length=60, num_beams=5,
+                              length_penalty=1.2, repetition_penalty=1.8)
+   print(caption)
+
+   Cell 5 (extract tags + attributes + category):
+   print(extract_object_tags(caption))
+   print(extract_attributes(caption))
+   print(get_category(caption))
+   print(inject_object_tags(caption))
+
+
+=====================================================================
+6) COMMAND LINE INTERFACE (main.py)
+=====================================================================
+All commands below run in the project folder terminal.
+
+A) Generate a caption for one or more images:
+   python main.py inference model_cache samples\chess_piece_with_sun.jpg
+
+   - Multiple images at once:
+     python main.py inference model_cache samples\brown_bag_with_arrow.jpg samples\red_pyramid.jpg
+
+   - With a custom prompt prefix:
+     python main.py inference model_cache test_red_circle.jpg --prompt "Describe the clothing item:"
+
+   - Adjust generation parameters:
+     python main.py inference model_cache samples\blue_box_with_smiling_face.jpg --max-length 60 --beams 5 --length-penalty 1.2 --repetition-penalty 1.8
+
+B) Show dataset statistics (downloads FashionGen via kagglehub):
+   python main.py dataset-info --show-samples 5
+   python main.py dataset-info --categories jeans clothes accessories
+
+C) Evaluate the model with BLEU score:
+   python main.py evaluate model_cache --num-samples 100
+
+D) Train (fine-tune) BLIP on FashionGen:
+   python main.py train --output-dir blip-fashion-final
+   python main.py train --categories jeans clothes accessories --epochs 1
+   python main.py train --max-samples 5000 --epochs 1 --batch-size 1 --grad-accum 4
+   (Note: downloads ~13.2 GB dataset, requires GPU with 8GB+ VRAM)
+
+
+=====================================================================
+7) FULL WORKFLOW (step by step, first time)
+=====================================================================
+cd "C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning"
+
+:: 1. Install dependencies
+pip install -r requirements.txt
+pip install jupyter notebook
+
+:: 2. Test caption generation with the local model
+python main.py inference model_cache samples\brown_bag_with_arrow.jpg
+
+:: 3. Launch Jupyter Notebook
+python -m notebook
+::   -> open run_in_jupyter.ipynb and run all cells
+
+:: 4. Launch the graphical interface
+python app.py
+::   open browser -> http://127.0.0.1:7864
+
+:: 5. (Optional) Train the model on fashion data
+python main.py train --categories jeans clothes accessories --epochs 1
+
+:: 6. (Optional) Evaluate BLEU score after training
+python main.py evaluate blip-fashion-final --num-samples 100
+
+

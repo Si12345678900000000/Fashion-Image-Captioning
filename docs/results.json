@@ -1,0 +1,57 @@
+[
+  {
+    "label": "Chess Piece",
+    "file": "chess_piece_with_sun.jpg",
+    "caption": "an illustration of a chess piece with the sun in the background",
+    "items": "(none)",
+    "colors": "(none)",
+    "patterns": "(none)",
+    "materials": "(none)",
+    "category": "clothes",
+    "injected": "an illustration of a chess piece with the sun in the background"
+  },
+  {
+    "label": "Blue Box",
+    "file": "blue_box_with_smiling_face.jpg",
+    "caption": "a blue box with a smiling face on it",
+    "items": "(none)",
+    "colors": "blue",
+    "patterns": "(none)",
+    "materials": "(none)",
+    "category": "clothes",
+    "injected": "blue: a blue box with a smiling face on it"
+  },
+  {
+    "label": "Red Pyramid",
+    "file": "red_pyramid.jpg",
+    "caption": "an illustration of a red pyramid",
+    "items": "(none)",
+    "colors": "red",
+    "patterns": "(none)",
+    "materials": "(none)",
+    "category": "clothes",
+    "injected": "red: an illustration of a red pyramid"
+  },
+  {
+    "label": "B&W House",
+    "file": "black_and_white_house.jpg",
+    "caption": "a black and white image of a house",
+    "items": "(none)",
+    "colors": "black, white",
+    "patterns": "(none)",
+    "materials": "(none)",
+    "category": "clothes",
+    "injected": "black white: a black and white image of a house"
+  },
+  {
+    "label": "Brown Bag",
+    "file": "brown_bag_with_arrow.jpg",
+    "caption": "a brown bag with an arrow pointing up",
+    "items": "bag",
+    "colors": "brown",
+    "patterns": "(none)",
+    "materials": "(none)",
+    "category": "accessories",
+    "injected": "bag brown: a brown bag with an arrow pointing up"
+  }
+]

@@ -1,0 +1,125 @@
+
+STEP 0 - PREREQUISITES 
+
+- Install Python 3.10 or newer from:
+    https://www.python.org/downloads/
+- IMPORTANT: during installation, tick the checkbox:
+    "Add Python to PATH"
+
+
+
+STEP 1 - OPEN A TERMINAL (CMD)
+
+- Press:  Win + R
+- Type:   cmd
+- Press:  Enter
+
+
+
+STEP 2 - GO TO THE PROJECT FOLDER
+
+cd "C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning"
+
+
+
+STEP 3 - CREATE A VIRTUAL ENVIRONMENT (RECOMMENDED, ONE TIME)
+
+python -m venv venv
+
+- Activate it:
+venv\Scripts\activate
+
+- After activation you should see "(venv)" at the start of the prompt.
+
+
+STEP 4 - INSTALL DEPENDENCIES 
+
+pip install -r requirements.txt
+
+- If any error happens, install the packages individually:
+pip install torch torchvision
+pip install transformers>=4.36.0
+pip install gradio pillow numpy h5py kagglehub nltk
+
+
+
+STEP 5 - VERIFY THE MODEL IS DOWNLOADED (ONE TIME)
+
+- Check that the model file exists:
+dir model_cache\pytorch_model.bin
+
+- If the file is MISSING, download it with:
+python -c "from transformers import BlipProcessor, BlipForConditionalGeneration; p=BlipProcessor.from_pretrained('Salesforce/blip-image-captioning-base'); m=BlipForConditionalGeneration.from_pretrained('Salesforce/blip-image-captioning-base'); p.save_pretrained('model_cache'); m.save_pretrained('model_cache')"
+
+
+STEP 6 - TEST CAPTION GENERATION (SANITY CHECK)
+
+python main.py inference model_cache samples\brown_bag_with_arrow.jpg
+
+- Expected output:
+    samples\brown_bag_with_arrow.jpg: a brown bag with an arrow pointing up
+
+- If this works, the model and code are ready.
+
+
+
+STEP 7 - RUN THE WEB APPLICATION (VIEW IT)
+
+python app.py
+
+- Wait until you see: "Running on local URL: http://127.0.0.1:7864"
+- Open your browser and go to:
+
+    http://127.0.0.1:7864
+
+- The web app has 2 tabs:
+    Tab 1 - Single Image:
+        * Upload an image OR use webcam OR click a sample button
+        * (Chess Piece | Blue Box | Red Pyramid | B&W House | Brown Bag)
+        * Output: caption + items + colors + patterns + materials
+                  + category + OSCAR-injected caption
+
+    Tab 2 - Batch Processing:
+        * Upload multiple images at once
+        * Output: table with caption / items / colors / category per image
+
+- To stop the app: press  Ctrl + C  in the terminal
+
+
+
+STEP 8 - OTHER USEFUL CLI COMMANDS
+
+:: Generate a caption for one image
+python main.py inference model_cache samples\red_pyramid.jpg
+
+:: Generate captions for several images at once
+python main.py inference model_cache samples\brown_bag_with_arrow.jpg samples\blue_box_with_smiling_face.jpg
+
+:: Generate with custom generation parameters
+python main.py inference model_cache samples\blue_box_with_smiling_face.jpg --max-length 60 --beams 5 --length-penalty 1.2 --repetition-penalty 1.8
+
+:: Generate with a custom prompt prefix
+python main.py inference model_cache test_red_circle.jpg --prompt "Describe the clothing item:"
+
+:: Show dataset statistics (downloads FashionGen ~13 GB via kagglehub)
+python main.py dataset-info --show-samples 5
+
+:: Evaluate the model with BLEU score (uses FashionGen test split)
+python main.py evaluate model_cache --num-samples 100
+
+:: Train (fine-tune) BLIP on FashionGen (needs GPU with 8GB+ VRAM)
+python main.py train --categories jeans clothes accessories --epochs 1
+
+
+QUICK REFERENCE (COPY & PASTE ALL AT ONCE)
+
+cd "C:\Users\Maxim\Desktop\AL_MAX\Fashion Image Captioning"
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python main.py inference model_cache samples\brown_bag_with_arrow.jpg
+python app.py
+
+:: then open -> http://127.0.0.1:7864
+
+
